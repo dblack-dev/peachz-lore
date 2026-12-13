@@ -200,7 +200,12 @@
       <!-- Novel Banner -->
       <div id="novelBanner" class="rounded-2xl hub-surface border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
         <div>
-          <h2 id="novelTitle" class="text-lg font-bold">กำลังโหลดข้อมูล...</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 id="novelTitle" class="text-lg font-bold">กำลังโหลดข้อมูล...</h2>
+            <button id="btnEditNovel" type="button" class="px-2.5 py-1 rounded-xl hub-subtle border text-[11px] font-semibold hover:border-orange-500 transition" title="แก้ไขชื่อเรื่อง / ผู้แต่ง">
+              ✏️ แก้ไข
+            </button>
+          </div>
           <p id="novelMeta" class="text-xs hub-text-sub mt-0.5"></p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -213,9 +218,16 @@
       <section id="tab-spoilers" class="tab-panel space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div id="spoilerCatFilters" class="flex flex-wrap items-center gap-1.5"></div>
-          <button id="btnFilterPinned" type="button" class="px-3 py-1.5 rounded-xl hub-subtle border text-xs font-semibold hover:border-orange-500 transition">
-            📌 เฉพาะที่ปักหมุด
-          </button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div id="spoilerUsedFilters" class="flex items-center gap-1">
+              <button data-used="ALL" class="sp-used-btn hub-tab-active px-2.5 py-1 rounded-xl text-xs font-semibold">ทั้งหมด</button>
+              <button data-used="UNUSED" class="sp-used-btn hub-subtle border px-2.5 py-1 rounded-xl text-xs font-semibold">ยังไม่ใช้</button>
+              <button data-used="USED" class="sp-used-btn hub-subtle border px-2.5 py-1 rounded-xl text-xs font-semibold">✅ ใช้แล้ว</button>
+            </div>
+            <button id="btnFilterPinned" type="button" class="px-3 py-1 rounded-xl hub-subtle border text-xs font-semibold hover:border-orange-500 transition">
+              📌 ปักหมุด
+            </button>
+          </div>
         </div>
         <div id="spoilersList" class="grid grid-cols-1 gap-3"></div>
       </section>
@@ -223,12 +235,17 @@
       <!-- TAB 2: CHAPTERS -->
       <section id="tab-chapters" class="tab-panel hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <input id="jumpChapterInput" type="number" min="1" placeholder="ไปบทที่..."
-              class="w-28 px-3 py-1.5 rounded-xl hub-subtle border text-xs outline-none focus:border-orange-500" />
+              class="w-24 px-3 py-1.5 rounded-xl hub-subtle border text-xs outline-none focus:border-orange-500" />
             <button id="btnJumpChapter" type="button" class="px-3 py-1.5 rounded-xl hub-btn-primary text-xs font-semibold shadow-sm">
               ไปที่บท
             </button>
+            <div id="chapterUsedFilters" class="flex items-center gap-1">
+              <button data-used="ALL" class="ch-used-btn hub-tab-active px-2.5 py-1 rounded-xl text-xs font-semibold">ทั้งหมด</button>
+              <button data-used="UNUSED" class="ch-used-btn hub-subtle border px-2.5 py-1 rounded-xl text-xs font-semibold">ยังไม่ใช้</button>
+              <button data-used="USED" class="ch-used-btn hub-subtle border px-2.5 py-1 rounded-xl text-xs font-semibold">✅ ใช้แล้ว</button>
+            </div>
           </div>
           <div class="flex items-center gap-2">
             <button id="btnExpandAllCh" type="button" class="px-3 py-1.5 rounded-xl hub-subtle border text-xs font-semibold">ขยายทั้งหมด</button>
@@ -290,6 +307,37 @@
     </div>
   </div>
 
+  <!-- =====================================================================
+       EDIT NOVEL MODAL
+       ===================================================================== -->
+  <div id="editNovelModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="max-w-md w-full rounded-3xl hub-surface border shadow-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">✏️ แก้ไขข้อมูลนิยาย</h3>
+        <button id="btnCloseEditNovel" type="button" class="px-2.5 py-1 rounded-xl hub-subtle border text-xs font-semibold">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold hub-text-sub mb-1">ชื่อเรื่อง</label>
+          <input id="editNovelTitleInput" type="text" class="w-full px-3.5 py-2 rounded-xl hub-subtle border text-sm outline-none focus:border-orange-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold hub-text-sub mb-1">ชื่อผู้แต่ง</label>
+          <input id="editNovelAuthorInput" type="text" class="w-full px-3.5 py-2 rounded-xl hub-subtle border text-sm outline-none focus:border-orange-500" />
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-2">
+        <button id="btnDeleteNovel" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 text-rose-500 border border-rose-500/30 text-xs font-semibold hover:bg-rose-500/25 transition">
+          🗑️ ลบเรื่องนี้
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="btnCancelEditNovel" type="button" class="px-3.5 py-2 rounded-xl hub-subtle border text-xs font-semibold">ยกเลิก</button>
+          <button id="btnSaveEditNovel" type="button" class="px-4 py-2 rounded-xl hub-btn-primary text-xs font-semibold shadow-sm">💾 บันทึก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-2xl hub-btn-primary text-xs font-semibold shadow-xl"></div>
 
@@ -339,8 +387,13 @@
       currentNovelId: 'xiaobaiyang',
       activeTab: 'spoilers',
       selectedCategory: 'ALL',
+      spoilerUsedFilter: 'ALL',
+      chapterUsedFilter: 'ALL',
       onlyPinned: false,
       pinnedSpoilers: {}, // { "xiaobaiyang:1": true }
+      usedSpoilers: {},   // { "xiaobaiyang:1": true }
+      usedChapters: {},   // { "xiaobaiyang:1": true }
+      novelMetaOverrides: {}, // { "xiaobaiyang": { title, author } }
       searchQuery: '',
       currentCharModalRaw: ''
     };
@@ -433,6 +486,9 @@
       if (!state.user) return;
       const payload = {
         pinnedSpoilers: state.pinnedSpoilers,
+        usedSpoilers: state.usedSpoilers,
+        usedChapters: state.usedChapters,
+        novelMetaOverrides: state.novelMetaOverrides,
         customNovels: Object.fromEntries(
           Object.entries(state.novels).filter(([id]) => id !== 'xiaobaiyang')
         )
@@ -466,6 +522,9 @@
           const data = snap.data();
           const parsed = JSON.parse(data.stateJson || '{}');
           if (parsed.pinnedSpoilers) state.pinnedSpoilers = parsed.pinnedSpoilers;
+          if (parsed.usedSpoilers) state.usedSpoilers = parsed.usedSpoilers;
+          if (parsed.usedChapters) state.usedChapters = parsed.usedChapters;
+          if (parsed.novelMetaOverrides) state.novelMetaOverrides = parsed.novelMetaOverrides;
           if (parsed.customNovels) Object.assign(state.novels, parsed.customNovels);
         }
         $('syncBadge').textContent = '☁️ Cloud Synced';
@@ -490,13 +549,21 @@
       return state.novels[state.currentNovelId] || Object.values(state.novels)[0];
     }
 
+    function getNovelDisplayMeta(novel) {
+      const ov = state.novelMetaOverrides[novel.id] || {};
+      return {
+        title: ov.title || novel.title,
+        author: ov.author !== undefined ? ov.author : (novel.author || '-')
+      };
+    }
+
     function populateNovelSelect() {
       const sel = $('novelSelect');
       sel.innerHTML = '';
       Object.values(state.novels).forEach((n) => {
         const opt = document.createElement('option');
         opt.value = n.id;
-        opt.textContent = '📚 ' + n.title;
+        opt.textContent = '📚 ' + getNovelDisplayMeta(n).title;
         if (n.id === state.currentNovelId) opt.selected = true;
         sel.appendChild(opt);
       });
@@ -509,8 +576,12 @@
       const novel = getCurrentNovel();
       if (!novel) return;
 
-      $('novelTitle').textContent = novel.title;
-      $('novelMeta').textContent = `ผู้แต่ง: ${novel.author || '-'} • อัปเดต: ${novel.updatedAt || '-'} • ${novel.chapters?.length || 0} บท • ${novel.spoilers?.length || 0} สปอยล์ • ${novel.characters?.length || 0} ตัวละคร`;
+      const meta = getNovelDisplayMeta(novel);
+      const usedSpCount = (novel.spoilers || []).filter((s) => state.usedSpoilers[`${novel.id}:${s.num}`]).length;
+      const usedChCount = (novel.chapters || []).filter((c) => state.usedChapters[`${novel.id}:${c.num}`]).length;
+
+      $('novelTitle').textContent = meta.title;
+      $('novelMeta').textContent = `ผู้แต่ง: ${meta.author} • อัปเดต: ${novel.updatedAt || '-'} • ใช้แล้ว ${usedChCount}/${novel.chapters?.length || 0} บท • ${usedSpCount}/${novel.spoilers?.length || 0} สปอยล์`;
       $('cntSpoilers').textContent = novel.spoilers?.length || 0;
       $('cntChapters').textContent = novel.chapters?.length || 0;
       $('cntCharacters').textContent = novel.characters?.length || 0;
@@ -544,8 +615,11 @@
       const q = state.searchQuery.toLowerCase();
       const filtered = list.filter((s) => {
         if (state.selectedCategory !== 'ALL' && (s.category || 'ทั่วไป') !== state.selectedCategory) return false;
-        const pinKey = `${novel.id}:${s.num}`;
-        if (state.onlyPinned && !state.pinnedSpoilers[pinKey]) return false;
+        const key = `${novel.id}:${s.num}`;
+        if (state.onlyPinned && !state.pinnedSpoilers[key]) return false;
+        const isUsed = !!state.usedSpoilers[key];
+        if (state.spoilerUsedFilter === 'USED' && !isUsed) return false;
+        if (state.spoilerUsedFilter === 'UNUSED' && isUsed) return false;
         if (!q) return true;
         return (`Q${s.num} ${s.question} ${s.answer}`).toLowerCase().includes(q);
       });
@@ -557,14 +631,21 @@
       }
 
       container.innerHTML = filtered.map((s) => {
-        const pinKey = `${novel.id}:${s.num}`;
-        const isPinned = !!state.pinnedSpoilers[pinKey];
+        const key = `${novel.id}:${s.num}`;
+        const isPinned = !!state.pinnedSpoilers[key];
+        const isUsed = !!state.usedSpoilers[key];
         return `
-          <article class="rounded-2xl hub-surface border p-4 sm:p-5 space-y-3 shadow-sm hover:border-orange-400/60 transition">
+          <article class="rounded-2xl hub-surface border p-4 sm:p-5 space-y-3 shadow-sm hover:border-orange-400/60 transition ${isUsed ? 'opacity-75' : ''}">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-              <div class="space-y-1">
-                <span class="inline-block px-2 py-0.5 rounded-lg text-[10px] font-semibold hub-badge-accent border">${escapeHtml(s.category || 'ทั่วไป')}</span>
-                <h3 class="text-sm sm:text-base font-bold leading-snug">Q${s.num}. ${escapeHtml(s.question)}</h3>
+              <div class="flex items-start gap-2.5">
+                <input type="checkbox" data-used-q="${s.num}" ${isUsed ? 'checked' : ''} class="chk-used-q mt-1 w-4 h-4 accent-orange-500 cursor-pointer shrink-0" title="ติ๊กว่าใช้แล้ว" />
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="inline-block px-2 py-0.5 rounded-lg text-[10px] font-semibold hub-badge-accent border">${escapeHtml(s.category || 'ทั่วไป')}</span>
+                    ${isUsed ? '<span class="inline-block px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">✅ ใช้แล้ว</span>' : ''}
+                  </div>
+                  <h3 class="text-sm sm:text-base font-bold leading-snug ${isUsed ? 'line-through decoration-orange-500/40' : ''}">Q${s.num}. ${escapeHtml(s.question)}</h3>
+                </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <button data-pin="${s.num}" class="btn-pin px-2.5 py-1.5 rounded-xl hub-subtle border text-xs font-semibold ${isPinned ? 'border-orange-500 text-orange-500' : ''}" title="ปักหมุด">
@@ -582,6 +663,17 @@
         `;
       }).join('');
 
+      container.querySelectorAll('.chk-used-q').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          const num = Number(chk.dataset.usedQ);
+          const key = `${novel.id}:${num}`;
+          if (chk.checked) state.usedSpoilers[key] = true;
+          else delete state.usedSpoilers[key];
+          saveCloudState();
+          renderAll();
+        });
+      });
+
       container.querySelectorAll('.btn-copy-q').forEach((btn) => {
         btn.addEventListener('click', () => {
           const num = Number(btn.dataset.copyQ);
@@ -589,6 +681,9 @@
           if (!item) return;
           const clean = `${item.question}\n\n${stripWikiAndMd(item.answer)}`;
           copyPlainText(clean, `คัดลอก Q${num} เรียบร้อย!`);
+          state.usedSpoilers[`${novel.id}:${num}`] = true;
+          saveCloudState();
+          renderAll();
         });
       });
 
@@ -608,6 +703,9 @@
       const list = novel.chapters || [];
       const q = state.searchQuery.toLowerCase();
       const filtered = list.filter((c) => {
+        const isUsed = !!state.usedChapters[`${novel.id}:${c.num}`];
+        if (state.chapterUsedFilter === 'USED' && !isUsed) return false;
+        if (state.chapterUsedFilter === 'UNUSED' && isUsed) return false;
         if (!q) return true;
         return (`บทที่ ${c.num} ${c.title} ${c.content}`).toLowerCase().includes(q);
       });
@@ -618,12 +716,16 @@
         return;
       }
 
-      container.innerHTML = filtered.map((c) => `
-        <details id="ch-card-${c.num}" class="ch-details rounded-2xl hub-surface border shadow-sm group" ${filtered.length <= 3 ? 'open' : ''}>
+      container.innerHTML = filtered.map((c) => {
+        const isUsed = !!state.usedChapters[`${novel.id}:${c.num}`];
+        return `
+        <details id="ch-card-${c.num}" class="ch-details rounded-2xl hub-surface border shadow-sm group ${isUsed ? 'opacity-75' : ''}" ${filtered.length <= 3 ? 'open' : ''}>
           <summary class="px-4 sm:px-5 py-3.5 cursor-pointer list-none flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
+              <input type="checkbox" data-used-ch="${c.num}" ${isUsed ? 'checked' : ''} class="chk-used-ch w-4 h-4 accent-orange-500 cursor-pointer shrink-0" title="ติ๊กว่าใช้แล้ว" />
               <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold hub-badge-accent border shrink-0">บทที่ ${c.num}</span>
-              <span class="text-sm font-bold truncate">${escapeHtml(c.title)}</span>
+              <span class="text-sm font-bold truncate ${isUsed ? 'line-through decoration-orange-500/40' : ''}">${escapeHtml(c.title)}</span>
+              ${isUsed ? '<span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">✅</span>' : ''}
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <button data-copy-ch="${c.num}" type="button" class="btn-copy-ch px-3 py-1 rounded-xl hub-btn-primary text-xs font-semibold shadow-sm hover:opacity-95 transition">
@@ -636,7 +738,20 @@
             ${renderRichText(c.content)}
           </div>
         </details>
-      `).join('');
+      `;
+      }).join('');
+
+      container.querySelectorAll('.chk-used-ch').forEach((chk) => {
+        chk.addEventListener('click', (e) => e.stopPropagation());
+        chk.addEventListener('change', () => {
+          const num = Number(chk.dataset.usedCh);
+          const key = `${novel.id}:${num}`;
+          if (chk.checked) state.usedChapters[key] = true;
+          else delete state.usedChapters[key];
+          saveCloudState();
+          renderAll();
+        });
+      });
 
       container.querySelectorAll('.btn-copy-ch').forEach((btn) => {
         btn.addEventListener('click', (e) => {
@@ -647,6 +762,9 @@
           if (!ch) return;
           const clean = `บทที่ ${ch.num} • ${ch.title}\n\n${stripWikiAndMd(ch.content)}`;
           copyPlainText(clean, `คัดลอกบทที่ ${num} เรียบร้อย!`);
+          state.usedChapters[`${novel.id}:${num}`] = true;
+          saveCloudState();
+          renderAll();
         });
       });
     }
@@ -752,6 +870,71 @@
       state.onlyPinned = !state.onlyPinned;
       $('btnFilterPinned').classList.toggle('hub-tab-active', state.onlyPinned);
       renderSpoilers(getCurrentNovel());
+    });
+
+    document.querySelectorAll('.sp-used-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.spoilerUsedFilter = btn.dataset.used;
+        document.querySelectorAll('.sp-used-btn').forEach((b) => {
+          const active = b.dataset.used === state.spoilerUsedFilter;
+          b.className = `sp-used-btn px-2.5 py-1 rounded-xl text-xs font-semibold ${active ? 'hub-tab-active' : 'hub-subtle border'}`;
+        });
+        renderSpoilers(getCurrentNovel());
+      });
+    });
+
+    document.querySelectorAll('.ch-used-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.chapterUsedFilter = btn.dataset.used;
+        document.querySelectorAll('.ch-used-btn').forEach((b) => {
+          const active = b.dataset.used === state.chapterUsedFilter;
+          b.className = `ch-used-btn px-2.5 py-1 rounded-xl text-xs font-semibold ${active ? 'hub-tab-active' : 'hub-subtle border'}`;
+        });
+        renderChapters(getCurrentNovel());
+      });
+    });
+
+    // Edit Novel Modal
+    $('btnEditNovel').addEventListener('click', () => {
+      const novel = getCurrentNovel();
+      if (!novel) return;
+      const meta = getNovelDisplayMeta(novel);
+      $('editNovelTitleInput').value = meta.title;
+      $('editNovelAuthorInput').value = meta.author === '-' ? '' : meta.author;
+      $('btnDeleteNovel').classList.toggle('hidden', novel.id === 'xiaobaiyang');
+      $('editNovelModal').classList.remove('hidden');
+    });
+    const closeEditNovel = () => $('editNovelModal').classList.add('hidden');
+    $('btnCloseEditNovel').addEventListener('click', closeEditNovel);
+    $('btnCancelEditNovel').addEventListener('click', closeEditNovel);
+    $('btnSaveEditNovel').addEventListener('click', async () => {
+      const novel = getCurrentNovel();
+      if (!novel) return;
+      const newTitle = $('editNovelTitleInput').value.trim();
+      const newAuthor = $('editNovelAuthorInput').value.trim();
+      if (!newTitle) return showToast('กรุณาใส่ชื่อเรื่อง');
+      state.novelMetaOverrides[novel.id] = { title: newTitle, author: newAuthor || '-' };
+      if (novel.id !== 'xiaobaiyang') {
+        novel.title = newTitle;
+        novel.author = newAuthor;
+      }
+      populateNovelSelect();
+      renderAll();
+      closeEditNovel();
+      await saveCloudState();
+      showToast('✅ บันทึกข้อมูลเรื่องแล้ว');
+    });
+    $('btnDeleteNovel').addEventListener('click', async () => {
+      const novel = getCurrentNovel();
+      if (!novel || novel.id === 'xiaobaiyang') return;
+      delete state.novels[novel.id];
+      delete state.novelMetaOverrides[novel.id];
+      state.currentNovelId = 'xiaobaiyang';
+      populateNovelSelect();
+      renderAll();
+      closeEditNovel();
+      await saveCloudState();
+      showToast('🗑️ ลบเรื่องออกจากคลังแล้ว');
     });
 
     $('btnJumpChapter').addEventListener('click', () => {
