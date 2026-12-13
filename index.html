@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peachz Lore — คลังสปอยล์ &amp; ฐานข้อมูลนิยาย</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#f97316" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'system-ui', 'sans-serif'],
+            serif: ['Sarabun', 'Prompt', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --hub-bg: #fff9f5;
+      --hub-surface: #ffffff;
+      --hub-subtle: #fff1e6;
+      --hub-border: #fed7aa;
+      --hub-text: #1c1917;
+      --hub-sub: #78716c;
+      --hub-accent: #f97316;
+      --hub-accent-2: #fb7185;
+    }
+    html.dark {
+      --hub-bg: #0b1120;
+      --hub-surface: #111827;
+      --hub-subtle: #1e293b;
+      --hub-border: #334155;
+      --hub-text: #f1f5f9;
+      --hub-sub: #94a3b8;
+      --hub-accent: #fb7185;
+      --hub-accent-2: #f97316;
+    }
+    body {
+      font-family: 'Prompt', 'Sarabun', system-ui, sans-serif;
+      background-color: var(--hub-bg);
+      color: var(--hub-text);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .hub-surface {
+      background-color: var(--hub-surface);
+      border-color: var(--hub-border);
+    }
+    .hub-subtle {
+      background-color: var(--hub-subtle);
+      border-color: var(--hub-border);
+    }
+    .hub-text-sub {
+      color: var(--hub-sub);
+    }
+    .hub-btn-primary {
+      background: linear-gradient(to right, #f43f5e, #f97316);
+      color: #ffffff;
+    }
+    .hub-tab-active {
+      background: linear-gradient(to right, #f43f5e, #f97316);
+      color: #ffffff;
+    }
+    .hub-badge-accent {
+      background-color: rgba(249, 115, 22, 0.15);
+      color: #ea580c;
+      border-color: rgba(249, 115, 22, 0.30);
+    }
+    html.dark .hub-badge-accent {
+      background-color: rgba(249, 115, 22, 0.16);
+      color: #fdba74;
+      border-color: rgba(249, 115, 22, 0.32);
+    }
+    .char-link {
+      color: #f97316;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 1px dashed rgba(249, 115, 22, 0.55);
+      transition: opacity 0.15s ease;
+    }
+    html.dark .char-link {
+      color: #fb923c;
+      border-bottom-color: rgba(251, 146, 60, 0.5);
+    }
+    .char-link:hover {
+      opacity: 0.8;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-orange-500/30">
+
+  <!-- =====================================================================
+       SOLE-OWNER LOGIN GATE
+       ===================================================================== -->
+  <div id="loginGate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm">
+    <div class="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-orange-200 dark:border-slate-700 shadow-2xl p-6 sm:p-8 text-center space-y-5">
+      <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-rose-500/15 to-orange-500/20 border border-orange-300/60 dark:border-slate-700 flex items-center justify-center shadow-lg text-4xl">
+        🍑
+      </div>
+      <div class="space-y-1.5">
+        <h1 class="text-2xl font-bold tracking-tight">Peachz Lore</h1>
+        <p class="text-xs sm:text-sm hub-text-sub">คลังสปอยล์ เรื่องย่อรายบท และฐานข้อมูลนิยายส่วนตัว<br/>จำกัดสิทธิ์เฉพาะบัญชีเจ้าของจักรวาล Peachz เท่านั้น</p>
+      </div>
+      <div id="gateWarning" class="hidden text-xs text-rose-500 bg-rose-500/10 border border-rose-500/30 rounded-xl p-3"></div>
+      <button id="btnGoogleSignIn" type="button"
+        class="w-full py-3 px-4 rounded-2xl hub-btn-primary font-semibold text-sm shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2">
+        <span>🔐 เข้าสู่ระบบด้วย Google</span>
+      </button>
+      <p id="gateStatus" class="text-[11px] hub-text-sub">กำลังตรวจสอบสถานะการเข้าสู่ระบบ...</p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MAIN APP SHELL (HIDDEN UNTIL AUTHORIZED)
+       ===================================================================== -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 hub-surface border-b backdrop-blur-md bg-opacity-95">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center text-xl shadow-md">
+            🍑
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold leading-tight">Peachz Lore</h1>
+              <span id="syncBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold hub-badge-accent border">☁️ Cloud Synced</span>
+            </div>
+            <p class="text-[11px] hub-text-sub">คลังสปอยล์ &amp; ฐานข้อมูลนิยายในจักรวาล Peachz</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Novel Selector -->
+          <select id="novelSelect" class="px-3 py-1.5 rounded-xl hub-subtle border text-xs font-semibold outline-none focus:border-orange-500">
+          </select>
+
+          <label class="px-3 py-1.5 rounded-xl hub-subtle border text-xs font-semibold hover:border-orange-500 transition cursor-pointer" title="นำเข้าไฟล์ JSON นิยายเรื่องใหม่">
+            📥 นำเข้า JSON
+            <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+          </label>
+
+          <a href="https://dblack-dev.github.io/peachz-hub/" target="_blank" rel="noopener"
+            class="px-3 py-1.5 rounded-xl hub-subtle border text-xs font-semibold hover:border-orange-500 transition">
+            🏠 Hub
+          </a>
+
+          <button id="btnTheme" type="button" class="px-2.5 py-1.5 rounded-xl hub-subtle border text-xs font-semibold hover:border-orange-500 transition" title="สลับโหมดมืด/สว่าง">
+            🌙
+          </button>
+
+          <button id="btnSignOut" type="button" class="px-2.5 py-1.5 rounded-xl hub-subtle border text-xs font-semibold text-rose-500 hover:border-rose-500 transition" title="ออกจากระบบ">
+            ออก
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="max-w-6xl mx-auto px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto custom-scrollbar">
+        <button data-tab="spoilers" class="tab-btn hub-tab-active px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition shadow-sm">
+          🔥 สปอยล์ Q&amp;A (<span id="cntSpoilers">0</span>)
+        </button>
+        <button data-tab="chapters" class="tab-btn hub-subtle border px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">
+          📖 เรื่องย่อรายบท (<span id="cntChapters">0</span>)
+        </button>
+        <button data-tab="characters" class="tab-btn hub-subtle border px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">
+          👤 ตัวละคร (<span id="cntCharacters">0</span>)
+        </button>
+        <button data-tab="relations" class="tab-btn hub-subtle border px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">
+          🕸️ ความสัมพันธ์ &amp; ไทม์ไลน์
+        </button>
+        <button data-tab="glossary" class="tab-btn hub-subtle border px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">
+          📚 คลังคำศัพท์
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-5 flex-1 space-y-4">
+      <!-- Novel Banner -->
+      <div id="novelBanner" class="rounded-2xl hub-surface border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+        <div>
+          <h2 id="novelTitle" class="text-lg font-bold">กำลังโหลดข้อมูล...</h2>
+          <p id="novelMeta" class="text-xs hub-text-sub mt-0.5"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="globalSearch" type="search" placeholder="🔍 ค้นหาคำถาม, บทที่, ชื่อตัวละคร..."
+            class="w-full sm:w-64 px-3.5 py-2 rounded-xl hub-subtle border text-xs outline-none focus:border-orange-500 transition" />
+        </div>
+      </div>
+
+      <!-- TAB 1: SPOILERS Q&A -->
+      <section id="tab-spoilers" class="tab-panel space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="spoilerCatFilters" class="flex flex-wrap items-center gap-1.5"></div>
+          <button id="btnFilterPinned" type="button" class="px-3 py-1.5 rounded-xl hub-subtle border text-xs font-semibold hover:border-orange-500 transition">
+            📌 เฉพาะที่ปักหมุด
+          </button>
+        </div>
+        <div id="spoilersList" class="grid grid-cols-1 gap-3"></div>
+      </section>
+
+      <!-- TAB 2: CHAPTERS -->
+      <section id="tab-chapters" class="tab-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <input id="jumpChapterInput" type="number" min="1" placeholder="ไปบทที่..."
+              class="w-28 px-3 py-1.5 rounded-xl hub-subtle border text-xs outline-none focus:border-orange-500" />
+            <button id="btnJumpChapter" type="button" class="px-3 py-1.5 rounded-xl hub-btn-primary text-xs font-semibold shadow-sm">
+              ไปที่บท
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnExpandAllCh" type="button" class="px-3 py-1.5 rounded-xl hub-subtle border text-xs font-semibold">ขยายทั้งหมด</button>
+            <button id="btnCollapseAllCh" type="button" class="px-3 py-1.5 rounded-xl hub-subtle border text-xs font-semibold">พับทั้งหมด</button>
+          </div>
+        </div>
+        <div id="chaptersList" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 3: CHARACTERS -->
+      <section id="tab-characters" class="tab-panel hidden space-y-4">
+        <div id="charactersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- TAB 4: RELATIONSHIPS & TIMELINE -->
+      <section id="tab-relations" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-2xl hub-surface border p-5 space-y-3 shadow-sm">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">🕸️ ความสัมพันธ์ตัวละคร</h3>
+            <button id="btnCopyRel" type="button" class="px-3 py-1 rounded-xl hub-subtle border text-xs font-semibold hover:border-orange-500">📋 คัดลอก</button>
+          </div>
+          <div id="relationsBody" class="text-sm leading-relaxed space-y-2 font-serif"></div>
+        </div>
+        <div class="rounded-2xl hub-surface border p-5 space-y-3 shadow-sm">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">⏳ ไทม์ไลน์เหตุการณ์</h3>
+            <button id="btnCopyTime" type="button" class="px-3 py-1 rounded-xl hub-subtle border text-xs font-semibold hover:border-orange-500">📋 คัดลอก</button>
+          </div>
+          <div id="timelineBody" class="text-sm leading-relaxed space-y-2 font-serif"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: GLOSSARY -->
+      <section id="tab-glossary" class="tab-panel hidden">
+        <div class="rounded-2xl hub-surface border p-5 space-y-3 shadow-sm">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">📚 คลังคำศัพท์ &amp; สถานที่</h3>
+            <button id="btnCopyGloss" type="button" class="px-3 py-1 rounded-xl hub-subtle border text-xs font-semibold hover:border-orange-500">📋 คัดลอกทั้งหมด</button>
+          </div>
+          <div id="glossaryBody" class="text-sm leading-relaxed space-y-2 font-serif"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       CHARACTER WIKI MODAL
+       ===================================================================== -->
+  <div id="charModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="max-w-2xl w-full max-h-[85vh] flex flex-col rounded-3xl hub-surface border shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-orange-200/40 dark:border-slate-700 flex items-center justify-between gap-2">
+        <h3 id="charModalTitle" class="text-lg font-bold">👤 ประวัติตัวละคร</h3>
+        <div class="flex items-center gap-2">
+          <button id="btnCopyCharModal" type="button" class="px-3 py-1.5 rounded-xl hub-btn-primary text-xs font-semibold shadow-sm">📋 คัดลอก</button>
+          <button id="btnCloseCharModal" type="button" class="px-3 py-1.5 rounded-xl hub-subtle border text-xs font-semibold">✕ ปิด</button>
+        </div>
+      </div>
+      <div id="charModalBody" class="p-5 overflow-y-auto custom-scrollbar text-sm leading-relaxed space-y-2 font-serif"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-2xl hub-btn-primary text-xs font-semibold shadow-xl"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGpnRzcWHDBSaRpEu63NfcK6D8Umh0MJo",
+      authDomain: "peachz-haus-studio.firebaseapp.com",
+      projectId: "peachz-haus-studio",
+      storageBucket: "peachz-haus-studio.firebasestorage.app",
+      messagingSenderId: "287479046466",
+      appId: "1:287479046466:web:f9b35ac2e7d3803162e8db",
+      measurementId: "G-MJEW3T3SCZ"
+    };
+
+    const ALLOWED_OWNER_UID = 'b1nmd1qyK0bd48iLLiBGMF3mtCi1';
+    const ALLOWED_OWNER_EMAIL = 'dew.blackdevil@gmail.com';
+    const THEME_KEY = 'peachz_lore_theme_v1';
+    const LOCAL_STATE_KEY = 'peachz_lore_state_v1';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      user: null,
+      novels: {},
+      currentNovelId: 'xiaobaiyang',
+      activeTab: 'spoilers',
+      selectedCategory: 'ALL',
+      onlyPinned: false,
+      pinnedSpoilers: {}, // { "xiaobaiyang:1": true }
+      searchQuery: '',
+      currentCharModalRaw: ''
+    };
+
+    // =====================================================================
+    // UTILS
+    // =====================================================================
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function stripWikiAndMd(str) {
+      return String(str || '')
+        .replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g, '$1')
+        .replace(/\[\[([^\]]+)\]\]/g, '$1')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*([^*]+)\*/g, '$1')
+        .replace(/^#+\s*/gm, '')
+        .trim();
+    }
+
+    function renderRichText(str) {
+      let html = escapeHtml(str);
+      // Bold **...**
+      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-orange-600 dark:text-orange-300">$1</strong>');
+      // Italic *...*
+      html = html.replace(/\*([^*\n]+)\*/g, '<em class="hub-text-sub">$1</em>');
+      // Wiki links [[target|alias]] or [[name]]
+      html = html.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, (_, target, alias) =>
+        `<span class="char-link" data-char="${escapeHtml(target.trim())}">${escapeHtml(alias.trim())}</span>`
+      );
+      html = html.replace(/\[\[([^\]]+)\]\]/g, (_, name) =>
+        `<span class="char-link" data-char="${escapeHtml(name.trim())}">${escapeHtml(name.trim())}</span>`
+      );
+      // Headings inside markdown text
+      html = html.replace(/^###\s+(.+)$/gm, '<h4 class="text-sm font-bold pt-2 text-orange-500">$1</h4>');
+      html = html.replace(/^##\s+(.+)$/gm, '<h3 class="text-base font-bold pt-3 border-b border-orange-500/20 pb-1">$1</h3>');
+      html = html.replace(/^#\s+(.+)$/gm, '');
+      // Bullets
+      html = html.replace(/^- (.+)$/gm, '<div class="pl-4 relative before:content-[\'•\'] before:absolute before:left-1 before:text-orange-500">$1</div>');
+      // Newlines
+      html = html.replace(/\n\n+/g, '<div class="h-2"></div>').replace(/\n/g, '<br/>');
+      return html;
+    }
+
+    async function copyPlainText(text, label = 'คัดลอกเรียบร้อย!') {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('✅ ' + label);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('✅ ' + label);
+      }
+    }
+
+    // =====================================================================
+    // THEME
+    // =====================================================================
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      $('btnTheme').textContent = dark ? '☀️' : '🌙';
+      localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) !== 'light');
+    $('btnTheme').addEventListener('click', () => {
+      applyTheme(!document.documentElement.classList.contains('dark'));
+    });
+
+    // =====================================================================
+    // CLOUD SYNC (FIRESTORE)
+    // =====================================================================
+    async function saveCloudState() {
+      const payload = {
+        pinnedSpoilers: state.pinnedSpoilers,
+        customNovels: Object.fromEntries(
+          Object.entries(state.novels).filter(([id]) => id !== 'xiaobaiyang')
+        ),
+        updatedAt: Date.now()
+      };
+      try {
+        localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(payload));
+      } catch {}
+      if (!state.user) return;
+      try {
+        $('syncBadge').textContent = '☁️ กำลังซิงก์...';
+        await setDoc(doc(db, 'peachzLoreState', state.user.uid), payload, { merge: true });
+        $('syncBadge').textContent = '☁️ Cloud Synced';
+      } catch (err) {
+        console.warn('Firestore sync skipped:', err);
+        $('syncBadge').textContent = '💾 Local Only';
+      }
+    }
+
+    async function loadCloudState() {
+      let local = null;
+      try {
+        local = JSON.parse(localStorage.getItem(LOCAL_STATE_KEY) || 'null');
+      } catch {}
+      if (local?.pinnedSpoilers) state.pinnedSpoilers = local.pinnedSpoilers;
+      if (local?.customNovels) Object.assign(state.novels, local.customNovels);
+
+      if (!state.user) return;
+      try {
+        const snap = await getDoc(doc(db, 'peachzLoreState', state.user.uid));
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.pinnedSpoilers) state.pinnedSpoilers = { ...state.pinnedSpoilers, ...data.pinnedSpoilers };
+          if (data.customNovels) Object.assign(state.novels, data.customNovels);
+        }
+        $('syncBadge').textContent = '☁️ Cloud Synced';
+      } catch (err) {
+        console.warn('Firestore read error:', err);
+        $('syncBadge').textContent = '💾 Local Mode';
+      }
+    }
+
+    // =====================================================================
+    // DATA LOADING
+    // =====================================================================
+    async function loadDefaultNovel() {
+      const res = await fetch('./data/xiaobaiyang.json');
+      if (!res.ok) throw new Error('ไม่สามารถโหลด ./data/xiaobaiyang.json');
+      const data = await res.json();
+      state.novels[data.id] = data;
+    }
+
+    function getCurrentNovel() {
+      return state.novels[state.currentNovelId] || Object.values(state.novels)[0];
+    }
+
+    function populateNovelSelect() {
+      const sel = $('novelSelect');
+      sel.innerHTML = '';
+      Object.values(state.novels).forEach((n) => {
+        const opt = document.createElement('option');
+        opt.value = n.id;
+        opt.textContent = '📚 ' + n.title;
+        if (n.id === state.currentNovelId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    // =====================================================================
+    // RENDERING
+    // =====================================================================
+    function renderAll() {
+      const novel = getCurrentNovel();
+      if (!novel) return;
+
+      $('novelTitle').textContent = novel.title;
+      $('novelMeta').textContent = `ผู้แต่ง: ${novel.author || '-'} • อัปเดต: ${novel.updatedAt || '-'} • ${novel.chapters?.length || 0} บท • ${novel.spoilers?.length || 0} สปอยล์ • ${novel.characters?.length || 0} ตัวละคร`;
+      $('cntSpoilers').textContent = novel.spoilers?.length || 0;
+      $('cntChapters').textContent = novel.chapters?.length || 0;
+      $('cntCharacters').textContent = novel.characters?.length || 0;
+
+      renderSpoilers(novel);
+      renderChapters(novel);
+      renderCharacters(novel);
+      renderRelationsAndTimeline(novel);
+      renderGlossary(novel);
+    }
+
+    function renderSpoilers(novel) {
+      const list = novel.spoilers || [];
+      const cats = ['ALL', ...new Set(list.map((s) => s.category || 'ทั่วไป'))];
+
+      // Category pills
+      const catBox = $('spoilerCatFilters');
+      catBox.innerHTML = cats.map((c) => {
+        const active = state.selectedCategory === c;
+        const label = c === 'ALL' ? 'ทั้งหมด' : c;
+        return `<button data-cat="${escapeHtml(c)}" class="cat-pill px-3 py-1 rounded-xl text-xs font-semibold transition ${active ? 'hub-tab-active shadow-sm' : 'hub-subtle border'}">${escapeHtml(label)}</button>`;
+      }).join('');
+
+      catBox.querySelectorAll('.cat-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.dataset.cat;
+          renderSpoilers(novel);
+        });
+      });
+
+      const q = state.searchQuery.toLowerCase();
+      const filtered = list.filter((s) => {
+        if (state.selectedCategory !== 'ALL' && (s.category || 'ทั่วไป') !== state.selectedCategory) return false;
+        const pinKey = `${novel.id}:${s.num}`;
+        if (state.onlyPinned && !state.pinnedSpoilers[pinKey]) return false;
+        if (!q) return true;
+        return (`Q${s.num} ${s.question} ${s.answer}`).toLowerCase().includes(q);
+      });
+
+      const container = $('spoilersList');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="rounded-2xl hub-surface border p-8 text-center text-sm hub-text-sub">ไม่พบคำถามสปอยล์ที่ตรงกับเงื่อนไข</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((s) => {
+        const pinKey = `${novel.id}:${s.num}`;
+        const isPinned = !!state.pinnedSpoilers[pinKey];
+        return `
+          <article class="rounded-2xl hub-surface border p-4 sm:p-5 space-y-3 shadow-sm hover:border-orange-400/60 transition">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div class="space-y-1">
+                <span class="inline-block px-2 py-0.5 rounded-lg text-[10px] font-semibold hub-badge-accent border">${escapeHtml(s.category || 'ทั่วไป')}</span>
+                <h3 class="text-sm sm:text-base font-bold leading-snug">Q${s.num}. ${escapeHtml(s.question)}</h3>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button data-pin="${s.num}" class="btn-pin px-2.5 py-1.5 rounded-xl hub-subtle border text-xs font-semibold ${isPinned ? 'border-orange-500 text-orange-500' : ''}" title="ปักหมุด">
+                  ${isPinned ? '📌 ปักหมุดแล้ว' : '📌'}
+                </button>
+                <button data-copy-q="${s.num}" class="btn-copy-q px-3 py-1.5 rounded-xl hub-btn-primary text-xs font-semibold shadow-sm hover:opacity-95 transition">
+                  📋 คัดลอก
+                </button>
+              </div>
+            </div>
+            <div class="text-sm leading-relaxed font-serif space-y-1.5 pt-1 border-t border-orange-500/10">
+              ${renderRichText(s.answer)}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.btn-copy-q').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const num = Number(btn.dataset.copyQ);
+          const item = list.find((x) => x.num === num);
+          if (!item) return;
+          const clean = `${item.question}\n\n${stripWikiAndMd(item.answer)}`;
+          copyPlainText(clean, `คัดลอก Q${num} เรียบร้อย!`);
+        });
+      });
+
+      container.querySelectorAll('.btn-pin').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const num = Number(btn.dataset.pin);
+          const pinKey = `${novel.id}:${num}`;
+          if (state.pinnedSpoilers[pinKey]) delete state.pinnedSpoilers[pinKey];
+          else state.pinnedSpoilers[pinKey] = true;
+          saveCloudState();
+          renderSpoilers(novel);
+        });
+      });
+    }
+
+    function renderChapters(novel) {
+      const list = novel.chapters || [];
+      const q = state.searchQuery.toLowerCase();
+      const filtered = list.filter((c) => {
+        if (!q) return true;
+        return (`บทที่ ${c.num} ${c.title} ${c.content}`).toLowerCase().includes(q);
+      });
+
+      const container = $('chaptersList');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="rounded-2xl hub-surface border p-8 text-center text-sm hub-text-sub">ไม่พบบทที่ตรงกับคำค้นหา</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((c) => `
+        <details id="ch-card-${c.num}" class="ch-details rounded-2xl hub-surface border shadow-sm group" ${filtered.length <= 3 ? 'open' : ''}>
+          <summary class="px-4 sm:px-5 py-3.5 cursor-pointer list-none flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold hub-badge-accent border shrink-0">บทที่ ${c.num}</span>
+              <span class="text-sm font-bold truncate">${escapeHtml(c.title)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button data-copy-ch="${c.num}" type="button" class="btn-copy-ch px-3 py-1 rounded-xl hub-btn-primary text-xs font-semibold shadow-sm hover:opacity-95 transition">
+                📋 คัดลอก
+              </button>
+              <span class="text-xs hub-text-sub group-open:rotate-180 transition">▼</span>
+            </div>
+          </summary>
+          <div class="px-4 sm:px-5 pb-4 pt-2 border-t border-orange-500/10 text-sm leading-relaxed font-serif space-y-2">
+            ${renderRichText(c.content)}
+          </div>
+        </details>
+      `).join('');
+
+      container.querySelectorAll('.btn-copy-ch').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const num = Number(btn.dataset.copyCh);
+          const ch = list.find((x) => x.num === num);
+          if (!ch) return;
+          const clean = `บทที่ ${ch.num} • ${ch.title}\n\n${stripWikiAndMd(ch.content)}`;
+          copyPlainText(clean, `คัดลอกบทที่ ${num} เรียบร้อย!`);
+        });
+      });
+    }
+
+    function renderCharacters(novel) {
+      const list = novel.characters || [];
+      const q = state.searchQuery.toLowerCase();
+      const filtered = list.filter((c) => {
+        if (!q) return true;
+        return (`${c.name} ${c.content}`).toLowerCase().includes(q);
+      });
+
+      const grid = $('charactersGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl hub-surface border p-8 text-center text-sm hub-text-sub">ไม่พบตัวละครที่ตรงกับคำค้นหา</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((c) => {
+        const preview = stripWikiAndMd(c.content).replace(/\s+/g, ' ').slice(0, 140);
+        return `
+          <div data-open-char="${escapeHtml(c.name)}" class="char-card cursor-pointer rounded-2xl hub-surface border p-4 space-y-2 hover:border-orange-500 transition shadow-sm flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-orange-500">👤 ${escapeHtml(c.name)}</h3>
+                <span class="text-[10px] hub-text-sub">ดูประวัติ ↗</span>
+              </div>
+              <p class="text-xs hub-text-sub leading-relaxed line-clamp-3 font-serif">${escapeHtml(preview)}...</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.char-card').forEach((card) => {
+        card.addEventListener('click', () => openCharacterModal(card.dataset.openChar));
+      });
+    }
+
+    function renderRelationsAndTimeline(novel) {
+      $('relationsBody').innerHTML = renderRichText(novel.relationships || 'ไม่มีข้อมูล');
+      $('timelineBody').innerHTML = renderRichText(novel.timeline || 'ไม่มีข้อมูล');
+    }
+
+    function renderGlossary(novel) {
+      $('glossaryBody').innerHTML = renderRichText(novel.glossary || 'ไม่มีข้อมูล');
+    }
+
+    // =====================================================================
+    // CHARACTER MODAL & GLOBAL [[WIKI]] CLICK HANDLER
+    // =====================================================================
+    function openCharacterModal(name) {
+      const novel = getCurrentNovel();
+      const chars = novel?.characters || [];
+      const found = chars.find((c) => c.name === name) || chars.find((c) => c.name.includes(name));
+      $('charModalTitle').textContent = `👤 ${found ? found.name : name}`;
+      if (found) {
+        state.currentCharModalRaw = `${found.name}\n\n${stripWikiAndMd(found.content)}`;
+        $('charModalBody').innerHTML = renderRichText(found.content);
+      } else {
+        state.currentCharModalRaw = name;
+        $('charModalBody').innerHTML = `<p class="hub-text-sub">ยังไม่มีไฟล์ประวัติแยกของ <strong>${escapeHtml(name)}</strong> ในคลังนี้</p>`;
+      }
+      $('charModal').classList.remove('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('.char-link');
+      if (link && link.dataset.char) {
+        openCharacterModal(link.dataset.char);
+      }
+    });
+
+    $('btnCloseCharModal').addEventListener('click', () => $('charModal').classList.add('hidden'));
+    $('charModal').addEventListener('click', (e) => {
+      if (e.target === $('charModal')) $('charModal').classList.add('hidden');
+    });
+    $('btnCopyCharModal').addEventListener('click', () => {
+      copyPlainText(state.currentCharModalRaw, 'คัดลอกประวัติตัวละครแล้ว!');
+    });
+
+    // =====================================================================
+    // UI EVENTS
+    // =====================================================================
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          const active = b.dataset.tab === state.activeTab;
+          b.className = `tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${active ? 'hub-tab-active shadow-sm' : 'hub-subtle border'}`;
+        });
+        document.querySelectorAll('.tab-panel').forEach((p) => {
+          p.classList.toggle('hidden', p.id !== `tab-${state.activeTab}`);
+        });
+      });
+    });
+
+    $('globalSearch').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value.trim();
+      renderAll();
+    });
+
+    $('btnFilterPinned').addEventListener('click', () => {
+      state.onlyPinned = !state.onlyPinned;
+      $('btnFilterPinned').classList.toggle('hub-tab-active', state.onlyPinned);
+      renderSpoilers(getCurrentNovel());
+    });
+
+    $('btnJumpChapter').addEventListener('click', () => {
+      const n = Number($('jumpChapterInput').value);
+      const el = document.getElementById(`ch-card-${n}`);
+      if (el) {
+        el.open = true;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        showToast('ไม่พบบทที่ ' + n);
+      }
+    });
+
+    $('btnExpandAllCh').addEventListener('click', () => {
+      document.querySelectorAll('.ch-details').forEach((d) => (d.open = true));
+    });
+    $('btnCollapseAllCh').addEventListener('click', () => {
+      document.querySelectorAll('.ch-details').forEach((d) => (d.open = false));
+    });
+
+    $('btnCopyRel').addEventListener('click', () => copyPlainText(stripWikiAndMd(getCurrentNovel()?.relationships || ''), 'คัดลอกความสัมพันธ์แล้ว!'));
+    $('btnCopyTime').addEventListener('click', () => copyPlainText(stripWikiAndMd(getCurrentNovel()?.timeline || ''), 'คัดลอกไทม์ไลน์แล้ว!'));
+    $('btnCopyGloss').addEventListener('click', () => copyPlainText(stripWikiAndMd(getCurrentNovel()?.glossary || ''), 'คัดลอกคลังคำศัพท์แล้ว!'));
+
+    $('novelSelect').addEventListener('change', (e) => {
+      state.currentNovelId = e.target.value;
+      state.selectedCategory = 'ALL';
+      renderAll();
+    });
+
+    $('importJsonInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!data.id || !data.title) throw new Error('ไฟล์ JSON ต้องมี id และ title');
+        state.novels[data.id] = data;
+        state.currentNovelId = data.id;
+        populateNovelSelect();
+        renderAll();
+        await saveCloudState();
+        showToast(`✅ นำเข้า "${data.title}" เรียบร้อย!`);
+      } catch (err) {
+        showToast('❌ นำเข้าไม่สำเร็จ: ' + err.message);
+      }
+      e.target.value = '';
+    });
+
+    // =====================================================================
+    // FIREBASE SOLE-OWNER AUTH FLOW
+    // =====================================================================
+    $('btnGoogleSignIn').addEventListener('click', async () => {
+      const warn = $('gateWarning');
+      warn.classList.add('hidden');
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err?.code === 'auth/popup-blocked') {
+          await signInWithRedirect(auth, provider);
+          return;
+        }
+        warn.textContent = 'เข้าสู่ระบบไม่สำเร็จ: ' + (err?.code || err?.message);
+        warn.classList.remove('hidden');
+      }
+    });
+
+    $('btnSignOut').addEventListener('click', async () => {
+      await signOut(auth);
+      location.reload();
+    });
+
+    getRedirectResult(auth).catch(() => {});
+
+    onAuthStateChanged(auth, async (user) => {
+      const status = $('gateStatus');
+      const warn = $('gateWarning');
+
+      if (!user) {
+        status.textContent = 'กรุณาเข้าสู่ระบบด้วยบัญชีเจ้าของเพื่อเปิดคลัง';
+        $('loginGate').classList.remove('hidden');
+        $('appShell').classList.add('hidden');
+        return;
+      }
+
+      const emailLower = String(user.email || '').trim().toLowerCase();
+      if (user.uid !== ALLOWED_OWNER_UID && emailLower !== ALLOWED_OWNER_EMAIL) {
+        warn.textContent = `บัญชี ${user.email || user.uid} ไม่ได้รับอนุญาตให้เข้าคลังนี้ ระบบได้ออกจากระบบให้อัตโนมัติ`;
+        warn.classList.remove('hidden');
+        await signOut(auth);
+        return;
+      }
+
+      state.user = user;
+      status.textContent = 'ยืนยันตัวตนสำเร็จ กำลังโหลดคลังนิยาย...';
+      try {
+        await loadDefaultNovel();
+        await loadCloudState();
+        populateNovelSelect();
+        renderAll();
+        $('loginGate').classList.add('hidden');
+        $('appShell').classList.remove('hidden');
+      } catch (err) {
+        warn.textContent = 'โหลดข้อมูลไม่สำเร็จ: ' + err.message;
+        warn.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

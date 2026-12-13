@@ -1,0 +1,9 @@
+{
+  "name": "Peachz Lore — คลังสปอยล์ & ฐานข้อมูลนิยาย",
+  "short_name": "Peachz Lore",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#f97316",
+  "description": "คลังฐานข้อมูลนิยาย สปอยล์ Q&A เรื่องย่อรายบท และ Wiki ตัวละครในจักรวาล Peachz"
+}
