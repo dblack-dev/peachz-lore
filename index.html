@@ -324,7 +324,7 @@
     const ALLOWED_OWNER_UID = 'b1nmd1qyK0bd48iLLiBGMF3mtCi1';
     const ALLOWED_OWNER_EMAIL = 'dew.blackdevil@gmail.com';
     const THEME_KEY = 'peachz_lore_theme_v1';
-    const LOCAL_STATE_KEY = 'peachz_lore_state_v1';
+    const SYNC_DOC_ID = 'peachzLoreState';
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -427,50 +427,52 @@
     });
 
     // =====================================================================
-    // CLOUD SYNC (FIRESTORE)
+    // CLOUD SYNC (FIRESTORE ONLY — users/{uid}/sync/peachzLoreState)
     // =====================================================================
     async function saveCloudState() {
+      if (!state.user) return;
       const payload = {
         pinnedSpoilers: state.pinnedSpoilers,
         customNovels: Object.fromEntries(
           Object.entries(state.novels).filter(([id]) => id !== 'xiaobaiyang')
-        ),
-        updatedAt: Date.now()
+        )
       };
+      const stateJson = JSON.stringify(payload);
+      if (stateJson.length > 980000) {
+        showToast('❌ ข้อมูลเกินขนาดจำกัด 1MB ของ Firestore');
+        return;
+      }
       try {
-        localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(payload));
-      } catch {}
-      if (!state.user) return;
-      try {
-        $('syncBadge').textContent = '☁️ กำลังซิงก์...';
-        await setDoc(doc(db, 'peachzLoreState', state.user.uid), payload, { merge: true });
+        $('syncBadge').textContent = '☁️ กำลังบันทึก...';
+        await setDoc(doc(db, 'users', state.user.uid, 'sync', SYNC_DOC_ID), {
+          stateJson,
+          updatedAt: Date.now(),
+          updatedBy: 'peachz-lore'
+        });
         $('syncBadge').textContent = '☁️ Cloud Synced';
       } catch (err) {
-        console.warn('Firestore sync skipped:', err);
-        $('syncBadge').textContent = '💾 Local Only';
+        console.error('Firestore save error:', err);
+        $('syncBadge').textContent = '⚠️ Sync ผิดพลาด';
+        showToast('❌ บันทึกลง Firestore ไม่สำเร็จ: ' + (err?.code || err?.message));
       }
     }
 
     async function loadCloudState() {
-      let local = null;
-      try {
-        local = JSON.parse(localStorage.getItem(LOCAL_STATE_KEY) || 'null');
-      } catch {}
-      if (local?.pinnedSpoilers) state.pinnedSpoilers = local.pinnedSpoilers;
-      if (local?.customNovels) Object.assign(state.novels, local.customNovels);
-
       if (!state.user) return;
       try {
-        const snap = await getDoc(doc(db, 'peachzLoreState', state.user.uid));
+        $('syncBadge').textContent = '☁️ กำลังโหลด...';
+        const snap = await getDoc(doc(db, 'users', state.user.uid, 'sync', SYNC_DOC_ID));
         if (snap.exists()) {
           const data = snap.data();
-          if (data.pinnedSpoilers) state.pinnedSpoilers = { ...state.pinnedSpoilers, ...data.pinnedSpoilers };
-          if (data.customNovels) Object.assign(state.novels, data.customNovels);
+          const parsed = JSON.parse(data.stateJson || '{}');
+          if (parsed.pinnedSpoilers) state.pinnedSpoilers = parsed.pinnedSpoilers;
+          if (parsed.customNovels) Object.assign(state.novels, parsed.customNovels);
         }
         $('syncBadge').textContent = '☁️ Cloud Synced';
       } catch (err) {
-        console.warn('Firestore read error:', err);
-        $('syncBadge').textContent = '💾 Local Mode';
+        console.error('Firestore load error:', err);
+        $('syncBadge').textContent = '⚠️ Sync ผิดพลาด';
+        showToast('❌ โหลดข้อมูลจาก Firestore ไม่สำเร็จ: ' + (err?.code || err?.message));
       }
     }
 
