@@ -185,6 +185,9 @@
         <button data-tab="chapters" class="tab-btn hub-subtle border px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">
           📖 เรื่องย่อรายบท (<span id="cntChapters">0</span>)
         </button>
+        <button data-tab="merged" class="tab-btn hub-subtle border px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">
+          📚 เรื่องย่อฉบับรวม (<span id="cntMerged">0</span>)
+        </button>
         <button data-tab="characters" class="tab-btn hub-subtle border px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">
           👤 ตัวละคร (<span id="cntCharacters">0</span>)
         </button>
@@ -260,6 +263,29 @@
           </div>
         </div>
         <div id="chaptersList" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 2B: MERGED CHAPTERS -->
+      <section id="tab-merged" class="tab-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="jumpMergedInput" type="number" min="1" placeholder="ไปบทที่..."
+              class="w-24 px-3 py-1.5 rounded-xl hub-subtle border text-xs outline-none focus:border-orange-500" />
+            <button id="btnJumpMerged" type="button" class="px-3 py-1.5 rounded-xl hub-btn-primary text-xs font-semibold shadow-sm">
+              ไปที่บท
+            </button>
+            <div id="mergedUsedFilters" class="flex items-center gap-1">
+              <button data-used="ALL" class="mg-used-btn hub-tab-active px-2.5 py-1 rounded-xl text-xs font-semibold">ทั้งหมด</button>
+              <button data-used="UNUSED" class="mg-used-btn hub-subtle border px-2.5 py-1 rounded-xl text-xs font-semibold">ยังไม่ใช้</button>
+              <button data-used="USED" class="mg-used-btn hub-subtle border px-2.5 py-1 rounded-xl text-xs font-semibold">✅ ใช้แล้ว</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnExpandAllMg" type="button" class="px-3 py-1.5 rounded-xl hub-subtle border text-xs font-semibold">ขยายทั้งหมด</button>
+            <button id="btnCollapseAllMg" type="button" class="px-3 py-1.5 rounded-xl hub-subtle border text-xs font-semibold">พับทั้งหมด</button>
+          </div>
+        </div>
+        <div id="mergedList" class="space-y-3"></div>
       </section>
 
       <!-- TAB 3: CHARACTERS -->
@@ -412,11 +438,13 @@
       selectedCategory: 'ALL',
       spoilerUsedFilter: 'ALL',
       chapterUsedFilter: 'ALL',
+      mergedUsedFilter: 'ALL',
       extraUsedFilter: 'ALL',
       onlyPinned: false,
       pinnedSpoilers: {}, // { "xiaobaiyang:1": true }
       usedSpoilers: {},   // { "xiaobaiyang:1": true }
       usedChapters: {},   // { "xiaobaiyang:1": true }
+      usedMergedChapters: {}, // { "xiaobaiyang:1": true }
       usedExtras: {},     // { "xiaobaiyang:1": true }
       novelMetaOverrides: {}, // { "xiaobaiyang": { title, author } }
       searchQuery: '',
@@ -516,6 +544,7 @@
         pinnedSpoilers: state.pinnedSpoilers,
         usedSpoilers: state.usedSpoilers,
         usedChapters: state.usedChapters,
+        usedMergedChapters: state.usedMergedChapters,
         usedExtras: state.usedExtras,
         novelMetaOverrides: state.novelMetaOverrides,
         customNovels: Object.fromEntries(
@@ -553,6 +582,7 @@
           if (parsed.pinnedSpoilers) state.pinnedSpoilers = parsed.pinnedSpoilers;
           if (parsed.usedSpoilers) state.usedSpoilers = parsed.usedSpoilers;
           if (parsed.usedChapters) state.usedChapters = parsed.usedChapters;
+          if (parsed.usedMergedChapters) state.usedMergedChapters = parsed.usedMergedChapters;
           if (parsed.usedExtras) state.usedExtras = parsed.usedExtras;
           if (parsed.novelMetaOverrides) state.novelMetaOverrides = parsed.novelMetaOverrides;
           if (parsed.customNovels) Object.assign(state.novels, parsed.customNovels);
@@ -615,11 +645,13 @@
       $('novelMeta').textContent = `ผู้แต่ง: ${meta.author} • อัปเดต: ${novel.updatedAt || '-'} • ใช้แล้ว ${usedChCount}/${novel.chapters?.length || 0} บท • ${usedSpCount}/${novel.spoilers?.length || 0} สปอยล์ • ${usedExCount}/${novel.extras?.length || 0} Extras`;
       $('cntSpoilers').textContent = novel.spoilers?.length || 0;
       $('cntChapters').textContent = novel.chapters?.length || 0;
+      $('cntMerged').textContent = novel.mergedChapters?.length || 0;
       $('cntCharacters').textContent = novel.characters?.length || 0;
       $('cntExtras').textContent = novel.extras?.length || 0;
 
       renderSpoilers(novel);
       renderChapters(novel);
+      renderMergedChapters(novel);
       renderCharacters(novel);
       renderRelationsAndTimeline(novel);
       renderGlossary(novel);
@@ -802,6 +834,76 @@
           const clean = `บทที่ ${ch.num} • ${ch.title}\n\n${stripWikiAndMd(ch.content)}`;
           copyPlainText(clean, `คัดลอกบทที่ ${num} เรียบร้อย!`);
           state.usedChapters[`${novel.id}:${num}`] = true;
+          saveCloudState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderMergedChapters(novel) {
+      const list = novel.mergedChapters || [];
+      const q = state.searchQuery.toLowerCase();
+      const filtered = list.filter((c) => {
+        const isUsed = !!state.usedMergedChapters[`${novel.id}:${c.num}`];
+        if (state.mergedUsedFilter === 'USED' && !isUsed) return false;
+        if (state.mergedUsedFilter === 'UNUSED' && isUsed) return false;
+        if (!q) return true;
+        return (`บทที่ ${c.num} ${c.title} ${c.content}`).toLowerCase().includes(q);
+      });
+
+      const container = $('mergedList');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="rounded-2xl hub-surface border p-8 text-center text-sm hub-text-sub">ยังไม่มีเรื่องย่อฉบับรวม หรือไม่พบบทที่ตรงกับคำค้นหา</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((c) => {
+        const isUsed = !!state.usedMergedChapters[`${novel.id}:${c.num}`];
+        return `
+        <details id="mg-card-${c.num}" class="mg-details rounded-2xl hub-surface border shadow-sm group ${isUsed ? 'opacity-75' : ''}" ${filtered.length <= 3 ? 'open' : ''}>
+          <summary class="px-4 sm:px-5 py-3.5 cursor-pointer list-none flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <input type="checkbox" data-used-mg="${c.num}" ${isUsed ? 'checked' : ''} class="chk-used-mg w-4 h-4 accent-orange-500 cursor-pointer shrink-0" title="ติ๊กว่าใช้แล้ว" />
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold hub-badge-accent border shrink-0">บทที่ ${c.num}</span>
+              <span class="text-sm font-bold truncate ${isUsed ? 'line-through decoration-orange-500/40' : ''}">${escapeHtml(c.title)}</span>
+              ${isUsed ? '<span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">✅</span>' : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button data-copy-mg="${c.num}" type="button" class="btn-copy-mg px-3 py-1 rounded-xl hub-btn-primary text-xs font-semibold shadow-sm hover:opacity-95 transition">
+                📋 คัดลอก
+              </button>
+              <span class="text-xs hub-text-sub group-open:rotate-180 transition">▼</span>
+            </div>
+          </summary>
+          <div class="px-4 sm:px-5 pb-4 pt-2 border-t border-orange-500/10 text-sm leading-relaxed font-serif space-y-2">
+            ${renderRichText(c.content)}
+          </div>
+        </details>
+      `;
+      }).join('');
+
+      container.querySelectorAll('.chk-used-mg').forEach((chk) => {
+        chk.addEventListener('click', (e) => e.stopPropagation());
+        chk.addEventListener('change', () => {
+          const num = Number(chk.dataset.usedMg);
+          const key = `${novel.id}:${num}`;
+          if (chk.checked) state.usedMergedChapters[key] = true;
+          else delete state.usedMergedChapters[key];
+          saveCloudState();
+          renderAll();
+        });
+      });
+
+      container.querySelectorAll('.btn-copy-mg').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const num = Number(btn.dataset.copyMg);
+          const ch = list.find((x) => x.num === num);
+          if (!ch) return;
+          const clean = `บทที่ ${ch.num} • ${ch.title}\n\n${stripWikiAndMd(ch.content)}`;
+          copyPlainText(clean, `คัดลอกบทที่ ${num} (ฉบับรวม) เรียบร้อย!`);
+          state.usedMergedChapters[`${novel.id}:${num}`] = true;
           saveCloudState();
           renderAll();
         });
@@ -1001,6 +1103,31 @@
         });
         renderChapters(getCurrentNovel());
       });
+    });
+
+    document.querySelectorAll('.mg-used-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mergedUsedFilter = btn.dataset.used;
+        document.querySelectorAll('.mg-used-btn').forEach((b) => {
+          const active = b.dataset.used === state.mergedUsedFilter;
+          b.className = `mg-used-btn px-2.5 py-1 rounded-xl text-xs font-semibold ${active ? 'hub-tab-active' : 'hub-subtle border'}`;
+        });
+        renderMergedChapters(getCurrentNovel());
+      });
+    });
+
+    $('btnExpandAllMg').addEventListener('click', () => {
+      document.querySelectorAll('.mg-details').forEach((d) => { d.open = true; });
+    });
+    $('btnCollapseAllMg').addEventListener('click', () => {
+      document.querySelectorAll('.mg-details').forEach((d) => { d.open = false; });
+    });
+    $('btnJumpMerged').addEventListener('click', () => {
+      const n = Number($('jumpMergedInput').value);
+      const card = $(`mg-card-${n}`);
+      if (!card) return showToast(`ไม่พบบทที่ ${n} ในฉบับรวม`);
+      card.open = true;
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
 
     document.querySelectorAll('.ex-used-btn').forEach((btn) => {
